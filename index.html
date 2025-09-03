@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Colorful Inventions Atlas</title>
+  <meta name="description" content="A colorful, interactive atlas of notable human scientific inventions with inventor, country, year, and how it works." />
+  <style>
+    :root{
+      --bg: #0f1220;
+      --card:#151935;
+      --text:#e8ecff;
+      --muted:#a9b2d6;
+      --accent:#7c3aed;
+      --chip:#2a2f57;
+      --good:#10b981;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    [data-theme="light"]{
+      --bg:#f6f7fb; --card:#ffffff; --text:#0f1220; --muted:#4b5563; --chip:#eef2ff; --shadow:0 10px 25px rgba(17,24,39,.12);
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% -10%, #1a1f45, transparent), radial-gradient(900px 600px at 110% 10%, #43107a66, transparent), var(--bg);
+      color:var(--text); line-height:1.5;
+    }
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter: blur(8px);
+      background: linear-gradient(90deg, #1f2937cc, #0b1028cc 40%, transparent), linear-gradient(180deg, rgba(0,0,0,.25), transparent);
+      border-bottom: 1px solid #ffffff14;
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:14px 18px;}
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: conic-gradient(from 160deg, #06b6d4, #3b82f6, #a855f7, #06b6d4);
+      box-shadow: 0 10px 25px #7c3aed66, inset 0 0 12px #fff6;
+    }
+    .title{font-weight:800; letter-spacing:.3px;}
+    .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+    .controls input[type="search"]{
+      flex:1 1 260px; padding:12px 14px; border-radius:12px; border:1px solid #ffffff22; background:var(--card); color:var(--text);
+      box-shadow: var(--shadow);
+    }
+    .btn{border:0; padding:10px 12px; border-radius:12px; background:var(--chip); color:var(--text); cursor:pointer; transition:.2s transform;
+      display:inline-flex; align-items:center; gap:8px; font-weight:600;}
+    .btn:hover{transform: translateY(-2px);}    
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:999px; background:var(--chip); color:var(--text); cursor:pointer; border:1px solid #ffffff10;}
+    .chips{display:flex; gap:8px; flex-wrap:wrap;}
+
+    .hero{display:grid; grid-template-columns: 1.3fr .7fr; gap:18px; padding:28px 18px 8px; align-items:stretch;}
+    @media (max-width: 960px){ .hero{grid-template-columns: 1fr;}}
+    .spotlight{
+      background: linear-gradient(135deg, #1f104a, #0e7490);
+      border: 1px solid #ffffff26; border-radius:22px; padding:18px; box-shadow: var(--shadow);
+      position:relative; overflow:hidden;
+    }
+    .spotlight::after{content:""; position:absolute; inset:-30% -10% auto auto; width:70%; height:140%; background: radial-gradient(closest-side, #ffffff26, transparent 60%); filter: blur(20px); transform: rotate(15deg);}    
+    .spot-title{font-size: clamp(22px, 3vw, 34px); font-weight:900; margin:6px 0 4px;}
+    .spot-sub{color:#d1d5db;}
+    .spot-tags{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px;}
+    .pill{padding:6px 10px; border-radius:999px; background:#ffffff22; border:1px solid #ffffff33; font-size:12px; font-weight:700; letter-spacing:.2px;}
+    .stat-bar{height:10px; background:#ffffff22; border-radius:999px; overflow:hidden;}
+    .stat-bar>div{height:100%; background: linear-gradient(90deg, #06b6d4, #3b82f6, #a855f7); width:0%; transition:width .8s cubic-bezier(.2,.7,.2,1);}    
+
+    .timeline{
+      background: var(--card); border:1px solid #ffffff22; border-radius:22px; padding:16px; box-shadow: var(--shadow);
+      display:grid; grid-template-rows:auto 1fr; gap:10px; min-height:180px;
+    }
+    .timeline .bar{position:relative; height:10px; background:#e5e7eb22; border-radius:999px; overflow:clip;}
+    .timeline .dot{position:absolute; top:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:999px; background: #a855f7; border:2px solid #fff4;}
+    .timeline .year{position:absolute; top:18px; transform:translateX(-50%); font-size:12px; color:var(--muted);}    
+
+    main{max-width:1200px; margin:0 auto; padding:18px;}
+    .tool-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:6px;}
+
+    .grid{display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-top:16px;}
+    @media (max-width: 1100px){ .grid{grid-template-columns: repeat(2, 1fr);} }
+    @media (max-width: 700px){ .grid{grid-template-columns: 1fr;} }
+    .card{
+      background: var(--card); border:1px solid #ffffff22; border-radius:18px; padding:16px; box-shadow: var(--shadow); position:relative; overflow:hidden;
+    }
+    .card .name{font-weight:900; font-size:20px;}
+    .meta{display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 10px;}
+    .meta .b{padding:6px 10px; border-radius:10px; background: var(--chip); border:1px solid #ffffff12; font-size:12px;}
+    details{background:linear-gradient(180deg, #ffffff06, transparent); border-radius:12px; padding:8px 10px; border:1px dashed #ffffff22;}
+    details>summary{cursor:pointer; font-weight:700;}
+
+    footer{opacity:.8; text-align:center; padding:30px 10px; color:var(--muted);}    
+
+    .kbd{background:#111827; color:#fff; padding:2px 6px; border-radius:6px; border:1px solid #ffffff22; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .float-tip{position:fixed; right:14px; bottom:14px; background:var(--card); border:1px solid #ffffff22; border-radius:14px; padding:10px 12px; box-shadow: var(--shadow);}
+
+    /* confetti */
+    .confetti{position:fixed; inset:0; pointer-events:none;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex; gap:14px; align-items:center; justify-content:space-between;">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">Colorful Inventions Atlas</div>
+          <div style="font-size:12px; color:var(--muted)">Search • Filter • Tap to learn how each invention works</div>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="q" type="search" placeholder="Search inventions, inventors, countries, categories… (⌘/Ctrl + K)" />
+        <button id="themeBtn" class="btn" title="Toggle theme">🌗 Theme</button>
+        <button id="shuffleBtn" class="btn" title="Shuffle spotlight">🔀 Shuffle</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero wrap">
+    <article class="spotlight">
+      <div class="pill">✨ Spotlight</div>
+      <div class="spot-title" id="spotTitle">—</div>
+      <div class="spot-sub" id="spotSub">—</div>
+      <div class="spot-tags" id="spotTags"></div>
+      <div class="stat">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin:6px 0 8px;">
+          <div style="font-weight:700">Timeline position</div>
+          <div id="spotYear" class="pill">—</div>
+        </div>
+        <div class="stat-bar"><div id="spotProgress"></div></div>
+      </div>
+    </article>
+    <aside class="timeline">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="font-weight:800">Mini Timeline</div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="bar" id="timelineBar"></div>
+    </aside>
+  </section>
+
+  <main>
+    <div class="tool-row">
+      <div class="chips">
+        <span class="chip" data-era="all">All Eras</span>
+        <span class="chip" data-era="ancient">Ancient–Medieval</span>
+        <span class="chip" data-era="renaissance">Renaissance–Enlightenment</span>
+        <span class="chip" data-era="industrial">Industrial Age</span>
+        <span class="chip" data-era="modern">Modern–Digital</span>
+      </div>
+      <div class="chips">
+        <button id="sortYear" class="btn">Sort by Year ↑</button>
+        <button id="resetBtn" class="btn">Reset</button>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div class="float-tip">Tip: press <span class="kbd">/</span> to focus search • <span class="kbd">Enter</span> to open first</div>
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <footer>
+    Built for learning—facts are summarized and simplified. Consider this a curated list of notable inventions, not a complete catalogue of all human achievements.
+  </footer>
+
+<script>
+// ---------- Data (curated, notable inventions) ----------
+const inventions = [
+  {name:"Paper", inventor:"Cai Lun", country:"China", year:105, category:"Materials", how:"Devised a process using mulberry bark, hemp, rags, and water to form sheets—then pressed and dried.", tags:["everyday","writing"]},
+  {name:"Movable Type (ceramic)", inventor:"Bi Sheng", country:"China", year:1040, category:"Communication", how:"Cast individual characters in clay, arranged them on an iron plate with resin, enabling reusable types for printing.", tags:["printing"]},
+  {name:"Printing Press (metal type)", inventor:"Johannes Gutenberg", country:"Germany", year:1440, category:"Communication", how:"Combined metal movable type, oil-based ink, and a screw press to mass-produce books.", tags:["mass literacy"]},
+  {name:"Gunpowder", inventor:"Taoist alchemists (attributed)", country:"China", year:900, category:"Chemistry", how:"Mixture of saltpeter, charcoal, and sulfur discovered during elixir experiments; used for propulsion and explosives.", tags:["energetics"]},
+  {name:"Telescope (refracting)", inventor:"Hans Lippershey", country:"Netherlands", year:1608, category:"Physics", how:"Stacked convex and concave lenses to magnify distant objects; Galileo improved and used for astronomy in 1609.", tags:["astronomy"]},
+  {name:"Microscope (compound)", inventor:"Zacharias Janssen (attributed)", country:"Netherlands", year:1590, category:"Biology", how:"Two or more lenses in a tube to magnify tiny objects; later refined by van Leeuwenhoek.", tags:["microbes"]},
+  {name:"Calculus", inventor:"Isaac Newton & Gottfried Leibniz", country:"England & Germany", year:1670, category:"Mathematics", how:"Developed differential and integral calculus to analyze change and accumulation; foundations of modern science.", tags:["theory"]},
+  {name:"Steam Engine (atmospheric)", inventor:"Thomas Newcomen", country:"England", year:1712, category:"Energy", how:"Used steam to drive a piston via vacuum created by condensation—pumping water from mines.", tags:["mechanization"]},
+  {name:"Steam Engine (improved)", inventor:"James Watt", country:"Scotland", year:1769, category:"Energy", how:"Added separate condenser and rotary motion, boosting efficiency and powering factories and transport.", tags:["industrial"]},
+  {name:"Smallpox Vaccine", inventor:"Edward Jenner", country:"England", year:1796, category:"Medicine", how:"Inoculated with cowpox to confer immunity to smallpox—first scientific vaccination.", tags:["immunity"]},
+  {name:"Voltaic Pile (Battery)", inventor:"Alessandro Volta", country:"Italy", year:1800, category:"Electricity", how:"Stacked zinc and copper discs separated by brine-soaked pads to create steady current.", tags:["power"]},
+  {name:"Electromagnetic Induction", inventor:"Michael Faraday", country:"United Kingdom", year:1831, category:"Electricity", how:"Discovered that changing magnetic fields induce electric current—basis of generators and transformers.", tags:["motors"]},
+  {name:"Telegraph & Morse Code", inventor:"Samuel Morse", country:"United States", year:1837, category:"Communication", how:"Encoded letters as dots and dashes sent over wires—near-instant long-distance messaging.", tags:["signals"]},
+  {name:"Surgical Anesthesia (ether)", inventor:"William T. G. Morton (public demo)", country:"United States", year:1846, category:"Medicine", how:"Demonstrated ether inhalation to render patients insensible to pain during surgery.", tags:["surgery"]},
+  {name:"Pasteurization", inventor:"Louis Pasteur", country:"France", year:1863, category:"Biology", how:"Gentle heating then rapid cooling to reduce microbial load in foods and beverages.", tags:["food safety"]},
+  {name:"Periodic Table", inventor:"Dmitri Mendeleev", country:"Russia", year:1869, category:"Chemistry", how:"Arranged elements by atomic weight and properties, predicting new elements and their behaviors.", tags:["elements"]},
+  {name:"Telephone", inventor:"Alexander Graham Bell", country:"United States (born Scotland)", year:1876, category:"Communication", how:"Converted sound to electrical signals and back using a membrane, coil, and magnet.", tags:["voice"]},
+  {name:"Phonograph", inventor:"Thomas Edison", country:"United States", year:1877, category:"Media", how:"Inscribed sound vibrations on tinfoil/cylinders and replayed via needle and diaphragm.", tags:["audio"]},
+  {name:"Incandescent Light (practical)", inventor:"Thomas Edison (with team)", country:"United States", year:1879, category:"Electricity", how:"High-resistance carbon filament in vacuum with reliable sockets and power distribution.", tags:["lighting"]},
+  {name:"Radio (wireless telegraphy)", inventor:"Guglielmo Marconi", country:"Italy", year:1895, category:"Communication", how:"Transmitted coded signals via radio waves using spark-gap transmitters and antennas.", tags:["wireless"]},
+  {name:"X-Rays", inventor:"Wilhelm Röntgen", country:"Germany", year:1895, category:"Physics", how:"Observed penetrating radiation from cathode-ray tubes; produced first medical radiograph.", tags:["imaging"]},
+  {name:"Powered Airplane", inventor:"Orville & Wilbur Wright", country:"United States", year:1903, category:"Transportation", how:"Three-axis control with lightweight engine and propellers—sustained, controlled flight.", tags:["aviation"]},
+  {name:"Assembly Line (moving)", inventor:"Henry Ford (production system)", country:"United States", year:1913, category:"Manufacturing", how:"Sequential, specialized tasks with conveyor flow drastically lowered costs/time.", tags:["process"]},
+  {name:"Stainless Steel", inventor:"Harry Brearley", country:"United Kingdom", year:1913, category:"Materials", how:"High-chromium steel forms a passive chromium-oxide layer resisting corrosion.", tags:["alloys"]},
+  {name:"Insulin Therapy", inventor:"Frederick Banting & Charles Best (w/ Collip, Macleod)", country:"Canada", year:1921, category:"Medicine", how:"Extracted pancreatic insulin to treat diabetes, saving millions of lives.", tags:["endocrine"]},
+  {name:"Penicillin (antibiotic)", inventor:"Alexander Fleming (w/ Florey & Chain for therapy)", country:"United Kingdom", year:1928, category:"Medicine", how:"Discovery of Penicillium mold inhibiting bacteria; developed into mass-produced antibiotic.", tags:["antibiotics"]},
+  {name:"Radar", inventor:"Robert Watson-Watt (team)", country:"United Kingdom", year:1935, category:"Electronics", how:"Used reflected radio waves to detect range and direction of objects.", tags:["detection"]},
+  {name:"Nylon", inventor:"Wallace Carothers (DuPont)", country:"United States", year:1935, category:"Materials", how:"Synthesized polyamide fibers with high strength and elasticity.", tags:["polymers"]},
+  {name:"Jet Engine (turbojet)", inventor:"Frank Whittle", country:"United Kingdom", year:1937, category:"Transportation", how:"Compressor + combustor + turbine produce high-velocity exhaust for thrust.", tags:["speed"]},
+  {name:"Nuclear Fission (discovery)", inventor:"Otto Hahn & Fritz Strassmann (with Meitner/Frisch explanation)", country:"Germany", year:1938, category:"Physics", how:"Neutron-induced splitting of uranium nuclei releasing energy and neutrons.", tags:["nuclear"]},
+  {name:"Controlled Chain Reaction", inventor:"Enrico Fermi (CP-1)", country:"United States", year:1942, category:"Physics", how:"Graphite-moderated pile achieved first sustained nuclear reaction.", tags:["reactor"]},
+  {name:"Transistor", inventor:"Bardeen, Brattain & Shockley", country:"United States", year:1947, category:"Electronics", how:"Semiconductor device that amplifies and switches electrical signals.", tags:["microelectronics"]},
+  {name:"Silicon Solar Cell", inventor:"Chapin, Fuller & Pearson (Bell Labs)", country:"United States", year:1954, category:"Energy", how:"p–n junction converts photons into electric current via photovoltaic effect.", tags:["renewables"]},
+  {name:"Sputnik (first satellite)", inventor:"Korolev's team (OKB-1)", country:"USSR", year:1957, category:"Space", how:"Orbited Earth transmitting radio beeps—ushered the space age.", tags:["orbital"]},
+  {name:"Laser (ruby)", inventor:"Theodore Maiman", country:"United States", year:1960, category:"Physics", how:"Light amplification by stimulated emission in ruby crystal produced coherent beam.", tags:["photonics"]},
+  {name:"Integrated Circuit", inventor:"Jack Kilby (1958) & Robert Noyce (1959)", country:"United States", year:1958, category:"Electronics", how:"Multiple components fabricated on a single semiconductor chip.", tags:["chips"]},
+  {name:"Computer Mouse", inventor:"Douglas Engelbart", country:"United States", year:1964, category:"Computing", how:"X/Y tracking with wheels and a button enabled direct on-screen interaction.", tags:["UI"]},
+  {name:"MRI (NMR Imaging)", inventor:"Paul Lauterbur & Peter Mansfield", country:"USA & UK", year:1973, category:"Medicine", how:"Magnetic fields and radio waves map proton signals to create detailed body images.", tags:["diagnostics"]},
+  {name:"Handheld Mobile Phone", inventor:"Martin Cooper", country:"United States", year:1973, category:"Communication", how:"Cellular radio network with portable handset enabled untethered calling.", tags:["mobile"]},
+  {name:"Sanger DNA Sequencing", inventor:"Frederick Sanger", country:"United Kingdom", year:1977, category:"Biology", how:"Chain-termination method using dideoxynucleotides to read DNA sequences.", tags:["genomics"]},
+  {name:"Email (@ addressing)", inventor:"Ray Tomlinson", country:"United States", year:1971, category:"Computing", how:"Enabled sending messages between computers with user@host syntax.", tags:["internet"]},
+  {name:"GPS (Global Positioning System)", inventor:"Bradford Parkinson (program lead) & US DoD teams", country:"United States", year:1978, category:"Space", how:"Triangulates receiver position from satellite signals with precise timing.", tags:["navigation"]},
+  {name:"PCR (DNA amplification)", inventor:"Kary Mullis", country:"United States", year:1983, category:"Biology", how:"Cycles of heating/cooling with DNA polymerase exponentially replicate target DNA.", tags:["molecular"]},
+  {name:"World Wide Web", inventor:"Tim Berners-Lee", country:"United Kingdom (at CERN, Switzerland)", year:1989, category:"Computing", how:"HTTP + HTML + URLs created an open hypertext system for sharing documents.", tags:["web"]},
+  {name:"Bluetooth", inventor:"Jaap Haartsen (Ericsson)", country:"Netherlands", year:1994, category:"Electronics", how:"Short-range 2.4 GHz radio protocol for device-to-device communication.", tags:["wireless"]},
+  {name:"Lithium-Ion Battery", inventor:"Whittingham • Goodenough • Yoshino", country:"USA • UK • Japan", year:1991, category:"Energy", how:"Intercalation electrodes shuttle Li⁺ between anode/cathode for high energy density.", tags:["storage"]},
+  {name:"CRISPR–Cas9 Gene Editing", inventor:"Jennifer Doudna & Emmanuelle Charpentier", country:"USA & France", year:2012, category:"Biology", how:"Programmable guide RNA directs Cas9 to cut DNA at chosen sequences for editing.", tags:["biotech"]},
+  {name:"mRNA Vaccine Platform", inventor:"Katalin Karikó & Drew Weissman (foundational)", country:"Hungary &
